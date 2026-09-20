@@ -36,6 +36,8 @@ def load_dictionary(path: str) -> list[Entry]:
             parts = line.split("\t")
             if len(parts) < 2:
                 raise ValueError(f"{path}:{line_no}: expected word<TAB>pos<TAB>definition")
+            if not any(p.strip() for p in parts):
+                continue  # blank-ish line
             word = parts[0].strip()
             pos = parts[1].strip() if len(parts) > 2 else ""
             definition = parts[-1].strip()
