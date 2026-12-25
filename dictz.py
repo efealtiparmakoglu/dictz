@@ -28,12 +28,12 @@ def _norm(word: str) -> str:
 
 def load_dictionary(path: str) -> list[Entry]:
     entries: list[Entry] = []
-    with open(path, encoding="utf-8") as fh:
+    with open(path, encoding="utf-8-sig") as fh:
         for line_no, line in enumerate(fh, 1):
             line = line.rstrip("\n")
             if not line or line.startswith("#"):
                 continue
-            parts = line.split("\t")
+            parts = line.split("\t", 2)
             if len(parts) < 2:
                 raise ValueError(f"{path}:{line_no}: expected word<TAB>pos<TAB>definition")
             if not any(p.strip() for p in parts):

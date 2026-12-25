@@ -69,5 +69,20 @@ class TestFuzzy(unittest.TestCase):
         self.assertEqual(hits, [])
 
 
+class TestDictionaryImport(unittest.TestCase):
+    def test_bom_and_tabs_in_definition(self):
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "words.tsv"
+            path.write_text("café\tnoun\tcoffee\tshop\ncat\tfeline\n", encoding="utf-8-sig")
+            entries = load_dictionary(str(path))
+            self.assertEqual(lookup(entries, "cafe"), [Entry("café", "noun", "coffee\tshop")])
+            self.assertEqual(entries[1], Entry("cat", "", "feline"))
+            path.write_text("# header\ncat\tfeline\n", encoding="utf-8-sig")
+            self.assertEqual(load_dictionary(str(path)), entries[1:])
+
+
 if __name__ == "__main__":
     unittest.main()
